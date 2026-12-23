@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VoltSwap – trade your tech</title>
+<meta name="claude:search" content="A futuristic demo site for swapping electronics. Browse and filter gadgets, list your own, propose trades, play synth music and ask a guide bot. Neon violet and cyan look.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#120a2e;--card:#1e1247;--line:#43308a;--ink:#eeeaff;--mute:#b3a8e0;--cy:#3ff0ff;--pk:#ff4fd8;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:16px 16px 100px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:clamp(2rem,7vw,4rem);line-height:1.05;margin:36px 0 8px;max-width:14ch}
+p{color:var(--mute)}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:9px 14px;border-radius:999px;max-width:100%}
+button{cursor:pointer}button:hover,:focus-visible{outline:2px solid var(--cy)}
+.go{background:var(--cy);color:#120a2e;font-weight:700;border:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}.item button{margin:0 6px 6px 0}
+.item b{font-size:1.15rem}.item i{font-size:2.4rem;font-style:normal;display:block}
+h2{margin-top:40px}
+#chat{position:fixed;right:12px;bottom:calc(70px + env(safe-area-inset-bottom,0px));width:min(330px,calc(100% - 24px));background:var(--card);border:1px solid var(--cy);padding:12px;border-radius:20px;z-index:5}
+#log{height:240px;overflow:auto}#log div{margin:6px 0}.me{text-align:right;color:var(--cy)}
+#open{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--pk);width:min(360px,92%);border-radius:20px}
+.item:nth-child(4n+1){background:#4a1566;border-color:var(--pk)}.item:nth-child(4n+2){background:#0c4a63;border-color:var(--cy)}.item:nth-child(4n+3){background:#6b2a16;border-color:#ffa23f}.item:nth-child(4n){background:#14532d;border-color:#7dff8a}
+body{background:linear-gradient(160deg,#120a2e,#3a0f55 50%,#0b3552) fixed}
+h1{background:linear-gradient(90deg,#3ff0ff,#ff4fd8,#ffd23f);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{color:#ffd23f}#music{background:#ff4fd8;color:#120a2e;border:0}#open{background:#ffd23f}
+#people button{font-size:1.8rem}#people [aria-pressed=true]{background:#ffd23f}
+.item img{width:100%;height:140px;object-fit:cover;border-radius:12px}
+:root.light{color-scheme:light;--bg:#f4f0ff;--card:#fff;--line:#b9a8f0;--ink:#1d1145;--mute:#51457f;--cy:#007c91;--pk:#c4149b}
+.light body{background:linear-gradient(160deg,#f4f0ff,#ffe6f8,#e0f8ff) fixed}.light .item{background:#fff}.light h1{background:linear-gradient(90deg,#007c91,#c4149b);-webkit-background-clip:text;background-clip:text}.light h2{color:#8a4b00}.light .go,.light #music,.light #people [aria-pressed=true]{color:#fff}.light #open,.light #people [aria-pressed=true]{color:#1d1145}
+</style></head><body><main>
+<header><strong style="color:var(--cy);font-size:1.3rem">⚡ VoltSwap</strong><span><button id="theme" aria-label="Dark or light mode">🌓</button> <button id="lang">عربي</button> <select id="track" aria-label="Music track"><option value="0">Neon</option><option value="1">Chill</option><option value="2">Turbo</option></select> <button id="music">🎵 Play music</button> <input id="vol" type="range" min="0" max="1" step="0.05" value="0.7" aria-label="Music volume" style="width:80px;padding:0;vertical-align:middle"></span></header>
+<h1>Your old tech is someone’s next upgrade</h1>
+<p>Pick a gadget you want, offer one of yours, and trade. No cash needed.</p>
+<div class="row"><input id="q" placeholder="Search gadgets" aria-label="Search gadgets"><select id="cat" aria-label="Category"><option>All</option><option>Phones</option><option>Computers</option><option>Gaming</option><option>Audio</option><option>Cameras</option></select><select id="city" aria-label="City"><option>All cities</option><option>Cairo</option><option>Giza</option><option>Alexandria</option></select><select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="az">Name A–Z</option></select><button id="favs" aria-pressed="false">♡ Saved only</button><button id="lucky">🎲 Surprise me</button></div>
+<div class="grid" id="grid"></div>
+<h2>Your profile <span id="me"></span></h2>
+<div class="row" id="people" aria-label="Choose your profile emoji"></div>
+<div class="row"><input id="nick" placeholder="Your nickname" aria-label="Your nickname"></div>
+<h2>List your gadget</h2>
+<div class="row"><input id="name" placeholder="Gadget name" aria-label="Gadget name"><select id="ncat" aria-label="Gadget category"></select><select id="cond" aria-label="Condition"><option>Like new</option><option>Good</option><option>Fair</option></select><input id="desc" placeholder="Description" aria-label="Description"><input id="batt" type="number" min="0" max="100" placeholder="Battery health %" aria-label="Battery health"><input id="want" placeholder="What you want for it" aria-label="Wanted item"><select id="ncity" aria-label="Your city"><option>Cairo</option><option>Giza</option><option>Alexandria</option></select><label>Photo <input id="photo" type="file" accept="image/*"></label><button class="go" id="add">List gadget</button></div>
+<p id="msg" role="status"></p>
+<h2>My swap offers</h2><div id="offers"></div>
+<h2>Offers for you (sample)</h2><div id="inbox"></div>
+<h2>Is it a fair trade?</h2><div class="row"><input id="v1" type="number" min="0" placeholder="Your item’s value" aria-label="Your item value"><input id="v2" type="number" min="0" placeholder="Their item’s value" aria-label="Their item value"></div><p id="fair" role="status">Enter both values in the same currency.</p>
+<h2>Swap history</h2><div id="history"></div>
+<h2>Badges</h2><p id="badges"></p>
+<h2>Safety checklist</h2><div id="safety"></div>
+<h2>Wishlist alert</h2><div class="row"><input id="wish" placeholder="Gadget you want" aria-label="Wishlist"></div><p id="alert" role="status"></p>
+</main>
+<dialog id="dlg"><h3 id="dt"></h3><p>Which of your gadgets will you offer?</p><input id="give" placeholder="e.g. Kindle, good condition" aria-label="Your offer"><div class="row"><button class="go" id="send">Save offer</button><button id="cancel">Cancel</button></div></dialog>
+<dialog id="info"><div id="body"></div><button id="close">Close</button></dialog>
+<div id="chat" hidden><b>Byte, your guide</b><div id="log" aria-live="polite"></div><div class="row" id="chips"></div><div class="row"><input id="say" placeholder="Ask Byte" aria-label="Ask Byte" style="flex:1;min-width:0"><button id="ask">Send</button></div></div>
+<button class="go" id="open">🤖 Ask Byte</button>
+<script>
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const icons={Phones:'📱',Computers:'💻',Gaming:'🎮',Audio:'🎧',Cameras:'📷'};
+const base=[['Pixel 7','Phones','A tablet'],['ThinkPad X1','Computers','Gaming console'],['Steam Deck','Gaming','Laptop'],['Sony XM4 headphones','Audio','Smartwatch'],['Canon M50','Cameras','Drone'],['Nintendo Switch','Gaming','Phone']];
+let mine=load('mine',[]),offers=load('offers',[]),target,favs=load('favs',[]),only=false;
+$('ncat').innerHTML=Object.keys(icons).map(c=>`<option>${c}</option>`).join('');
+function el(t,text,cls){const e=document.createElement(t);e.textContent=text;if(cls)e.className=cls;return e}
+let prof=load('prof',{face:'🧑',nick:''});
+function profile(){save('prof',prof);$('me').textContent=prof.face+' '+prof.nick;[...$('people').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent==prof.face))}
+['🧑','👩','👨','👩🏽','👨🏿','🧕','👱','🧔','👩‍💻','🧑‍🚀'].forEach(f=>{const b=el('button',f);b.onclick=()=>{prof.face=f;profile();draw()};$('people').append(b)});
+$('nick').value=prof.nick;$('nick').oninput=()=>{prof.nick=$('nick').value;profile();draw()};
+profile();
+let picks=[],editing=null,history=load('history',[]);
+function show(list){$('body').replaceChildren(...list.map(([n,k,w,c,city,desc,bat])=>{const d=el('div','');d.append(el('h3',n),el('p',`${k}. ${c} condition. ${city?'📍 '+city+'. ':''}Battery health: ${bat?bat+'%':'not given'}`),el('p',desc||'No description yet.'),el('p','Wants: '+w));return d}));$('info').showModal()}
+$('close').onclick=()=>$('info').close();
+function extras(){
+ $('history').replaceChildren(...(history.length?history.map(h=>el('p',h)):[el('p','No trades answered yet.')]));
+ const b=[mine.length&&'🥇 First listing',offers.length>=5&&'🔥 5 offers made',favs.length>=3&&'💖 Collector',history.some(h=>h.includes('✅'))&&'🤝 Deal maker'].filter(Boolean);
+ $('badges').textContent=b.join('  ')||'List a gadget to earn your first badge.'}
+function draw(){
+ extras();
+ const q=$('q').value.toLowerCase(),c=$('cat').value;$('grid').replaceChildren();
+ [...mine,...base].filter(([n,k])=>n.toLowerCase().includes(q)&&(c=='All'||c==k)&&(!only||favs.includes(n))&&($('city').value=='All cities'||$('city').value==(x[4]||['Cairo','Giza','Alexandria'][base.indexOf(x)%3]))).sort((a,b)=>$('sort').value=='az'?a[0].localeCompare(b[0]):0).forEach(x=>{
+  const [n,k,w]=x,d=el('div','','item'),own=mine.includes(x),b=el('button',own?'Remove listing':'Offer a swap');
+  b.onclick=()=>{if(own){mine=mine.filter(m=>m!==x);save('mine',mine);draw()}else{target=n;$('dt').textContent='Swap for '+n;$('give').value='';$('dlg').showModal()}};
+  const h=el('button',favs.includes(n)?'♥ Saved':'♡ Save');h.onclick=()=>{favs=favs.includes(n)?favs.filter(f=>f!==n):[...favs,n];save('favs',favs);draw()};
+  const more=el('button','Details'),cmp=el('button','Compare');
+  more.onclick=()=>show([[n,k,w,x[3]||'Good',x[4],x[6],x[7]]]);
+  cmp.onclick=()=>{picks.push(x);if(picks.length<2){cmp.textContent='Now pick one more';return}show(picks.map(p=>[p[0],p[1],p[2],p[3]||'Good',p[4],p[6],p[7]]));picks=[];draw()};
+  if(own){const ed=el('button','Edit');ed.onclick=()=>{editing=x;$('name').value=n;$('ncat').value=k;$('want').value=w;$('cond').value=x[3]||'Good';$('ncity').value=x[4]||'Cairo';$('desc').value=x[6]||'';$('batt').value=x[7]||'';pic=x[5]||'';$('add').textContent='Save changes';$('name').scrollIntoView()};d.append(ed)}
+  d.append(more,cmp,el('i',icons[k]),el('b',n),el('p','📍 '+(x[4]||['Cairo','Giza','Alexandria'][base.indexOf(x)%3])),el('p',own?`${prof.face} ${prof.nick||'You'}`:['👩🏽 Mona','👨🏻 Kenji','🧑🏿 Ade','👩🏼 Lena','🧔🏽 Omar','👱🏻 Sam'][base.indexOf(x)]),el('p',(x[3]?x[3]+' condition. ':'')+'Wants: '+w),b,h);if(x[5]){const im=new Image();im.src=x[5];im.alt=n;d.prepend(im)}$('grid').append(d)});
+ const w=$('wish').value.trim().toLowerCase(),f=[...mine,...base].filter(x=>w&&x[0].toLowerCase().includes(w));$('alert').textContent=!w?'':f.length?'🔔 Listed now: '+f.map(x=>x[0]).join(', '):'Not listed yet. Check back on your next visit.';
+ if(!$('grid').children.length)$('grid').append(el('p','No matches. Try another word or category.'));
+ $('offers').replaceChildren(...(offers.length?offers.map((o,i)=>{const r=el('div','','row'),x=el('button','Withdraw');x.onclick=()=>{offers.splice(i,1);save('offers',offers);draw()};r.append(el('span',o),x);return r}):[el('p','No offers yet. Choose a gadget above to start.')]));
+}
+$('q').oninput=$('cat').onchange=$('sort').onchange=draw;
+$('favs').onclick=()=>{only=!only;$('favs').textContent=only?'♥ Showing saved':'♡ Saved only';$('favs').setAttribute('aria-pressed',only);draw()};
+$('lucky').onclick=()=>{const x=base[Math.random()*base.length|0];target=x[0];$('dt').textContent='Swap for '+x[0];$('give').value='';$('dlg').showModal()};
+$('add').onclick=()=>{const n=$('name').value.trim();if(!n){$('msg').textContent='Type a gadget name first.';return}
+ if(editing){mine=mine.filter(m=>m!==editing);editing=null;$('add').textContent='List gadget'}
+ mine.unshift([n,$('ncat').value,$('want').value.trim()||'Open to offers',$('cond').value,$('ncity').value,pic,$('desc').value.trim(),$('batt').value]);$('desc').value=$('batt').value='';save('mine',mine);pic='';$('photo').value='';$('name').value=$('want').value='';$('msg').textContent='Listed.';draw()};
+let pic='';
+$('photo').onchange=async()=>{const f=$('photo').files[0];if(!f)return;try{const i=await createImageBitmap(f),c=document.createElement('canvas'),k=Math.min(1,500/i.width);c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);pic=c.toDataURL('image/jpeg',.7)}catch(e){$('msg').textContent='That photo couldn’t be read. Try a JPG or PNG.'}};
+$('city').onchange=draw;
+$('wish').value=load('wish','');$('wish').oninput=()=>{save('wish',$('wish').value);draw()};
+$('v1').oninput=$('v2').oninput=()=>{const a=+$('v1').value,b=+$('v2').value;if(a>0&&b>0){const q=Math.min(a,b)/Math.max(a,b);$('fair').textContent=q>.85?'🟢 Fair trade':q>.6?'🟡 A bit uneven. Consider adding an accessory.':'🔴 Very uneven. Talk it over before agreeing.'}else $('fair').textContent='Enter both values in the same currency.'};
+['👩🏽 Mona offers AirPods for your tablet','🧔🏽 Omar offers a smartwatch for your speaker'].forEach(t=>{const row=el('div','','row'),o=el('span',t);row.append(o);['Accept','Decline','Counter'].forEach(a=>{const b=el('button',a);b.onclick=()=>{o.textContent=t+(a=='Accept'?' ✅ Accepted':a=='Decline'?' ❌ Declined':' 🔁 Ask for an extra item');if(a!='Counter'){history.unshift(o.textContent);save('history',history);row.querySelectorAll('button').forEach(z=>z.remove());extras()}};row.append(b)});$('inbox').append(row)});
+$('send').onclick=()=>{const g=$('give').value.trim();if(!g)return $('give').focus();offers.push(`Your ${g} for ${target}`);save('offers',offers);$('dlg').close();draw()};
+$('cancel').onclick=()=>$('dlg').close();
+
+const bot=[[/list|sell|post|add/,'Scroll to “List your gadget”, fill in the name, pick a category and press List gadget.'],
+[/swap|trade|offer|how/,'Press “Offer a swap” on a gadget, name what you’ll give, and save. It appears under My swap offers.'],
+[/safe|scam|meet/,'Meet in a busy public place, test the device, check it isn’t locked to an account, and wipe yours first.'],
+[/wipe|reset|data/,'Back up, sign out of your accounts, remove the SIM and memory card, then factory reset.'],
+[/music|sound/,'Use the music button at the top to start or stop the synth.'],
+[/hi|hello|hey/,'Hey! Ask me about swapping, listing, safety or wiping your device.']];
+function say(t,c){$('log').append(el('div',t,c));$('log').scrollTop=1e6}
+function ask(t){if(!t.trim())return;say(t,'me');const h=bot.find(([r])=>r.test(t.toLowerCase()));say(h?h[1]:'I can help with swapping, listing, safety, wiping data and music.')}
+['How do I swap?','List a gadget','Stay safe','Wipe my data'].forEach(t=>{const b=el('button',t);b.onclick=()=>ask(t);$('chips').append(b)});
+$('ask').onclick=()=>{ask($('say').value);$('say').value=''};
+$('say').onkeydown=e=>{if(e.key=='Enter')$('ask').click()};
+$('open').onclick=()=>{$('chat').hidden=!$('chat').hidden;if(!$('log').children.length)say('Hi, I’m Byte. What would you like to do?')};
+
+// Build a soft 9.6s synth loop as a WAV and play it through an audio element
+function makeLoop(tr){const R=22050,S=[.15,.24,.11][tr],N=Math.round(R*S*64),d=new Float32Array(N),f=m=>440*2**((m-69)/12);
+ const add=(at,m,len,v)=>{const st=Math.round(at*R),n=Math.round(len*R);for(let i=0;i<n;i++){const t=i/R;d[(st+i)%N]+=Math.sin(6.2832*f(m)*t)*v*Math.min(1,t*80)*(1-i/n)**2}};
+ [[57,3],[53,4],[48,4],[55,4]].forEach(([root,third],bar)=>{for(let i=0;i<16;i++){const t=(bar*16+i)*S;add(t,root+[0,third,7,12,7,third,12,7][i%8],.4,.18);if(i%4==0){add(t,root-12,.6,.3);add(t,33,.18,.35)}}});
+ const b=new DataView(new ArrayBuffer(44+N*2)),w=(o,t)=>[...t].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt(0)));
+ w(0,'RIFF');b.setUint32(4,36+N*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,R,true);b.setUint32(28,R*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,N*2,true);
+ d.forEach((v,i)=>b.setInt16(44+i*2,Math.max(-1,Math.min(1,v))*32767,true));
+ let t='';new Uint8Array(b.buffer).forEach(c=>t+=String.fromCharCode(c));return 'data:audio/wav;base64,'+btoa(t)}
+let song;
+$('vol').oninput=()=>{if(song)song.volume=$('vol').value;if(gain)gain.gain.value=$('vol').value};
+$('track').onchange=()=>{if(!song)return;const on=!song.paused||!!node;song.pause();if(node){node.stop();node=null}song=null;if(on)$('music').onclick()};
+let ac,node,gain;
+const label=on=>$('music').textContent=on?'⏸ Stop music':'🎵 Play music';
+// Backup player for browsers that refuse the audio element
+async function backup(){
+ try{const bytes=Uint8Array.from(atob(song.src.split(',')[1]),c=>c.charCodeAt(0));
+  const buf=await ac.decodeAudioData(bytes.buffer);node=ac.createBufferSource();gain=ac.createGain();gain.gain.value=$('vol').value;
+  node.buffer=buf;node.loop=true;node.connect(gain).connect(ac.destination);node.start();label(true)}
+ catch(e){$('music').textContent='Music can’t play in this browser'}}
+$('music').onclick=()=>{
+ if(node){node.stop();node=null;label(false);return}
+ const A=window.AudioContext||window.webkitAudioContext;if(A){ac=ac||new A();ac.resume()}
+ if(!song){song=new Audio(makeLoop(+$('track').value));song.loop=true;song.volume=$('vol').value}
+ if(!song.paused){song.pause();label(false);return}
+ song.play().then(()=>label(true)).catch(backup)};
+const root=document.documentElement;
+root.classList.toggle('light',load('light',false));
+$('theme').onclick=()=>save('light',root.classList.toggle('light'));
+const done=load('safety',[]);
+['Meet in a busy public place','Tell a friend where you’re going','Test the device before swapping','Check it isn’t locked to an account','Back up and wipe your own device'].forEach((t,i)=>{const l=el('label',''),c=document.createElement('input');c.type='checkbox';c.checked=!!done[i];c.onchange=()=>{done[i]=c.checked;save('safety',done)};l.style.display='block';l.append(c,el('span',t));$('safety').append(l)});
+const ar={'Your old tech is someone’s next upgrade':'جهازك القديم ترقية لشخص آخر','Pick a gadget you want, offer one of yours, and trade. No cash needed.':'اختر جهازًا تريده واعرض جهازًا من أجهزتك وبادل بدون نقود.','Your profile':'ملفك الشخصي','List your gadget':'أضف جهازك','My swap offers':'عروضي','Offers for you (sample)':'عروض لك (تجريبية)','Is it a fair trade?':'هل المبادلة عادلة؟','Swap history':'سجل المبادلات','Badges':'الأوسمة','Safety checklist':'قائمة الأمان','Wishlist alert':'تنبيه قائمة الرغبات','Offer a swap':'اعرض مبادلة','Remove listing':'احذف الإعلان','Details':'التفاصيل','Compare':'قارن','Edit':'تعديل','♡ Save':'♡ حفظ','♥ Saved':'♥ محفوظ','♡ Saved only':'♡ المحفوظات','🎲 Surprise me':'🎲 فاجئني','List gadget':'أضف الجهاز','Accept':'قبول','Decline':'رفض','Counter':'عرض مقابل','Save offer':'احفظ العرض','Cancel':'إلغاء','Close':'إغلاق','🎵 Play music':'🎵 شغّل الموسيقى','⏸ Stop music':'⏸ أوقف الموسيقى','🤖 Ask Byte':'🤖 اسأل بايت','All':'الكل','Phones':'هواتف','Computers':'حواسيب','Gaming':'ألعاب','Audio':'صوتيات','Cameras':'كاميرات','All cities':'كل المدن','Cairo':'القاهرة','Giza':'الجيزة','Alexandria':'الإسكندرية','Like new':'كالجديد','Good':'جيد','Fair':'مقبول','Search gadgets':'ابحث عن جهاز','Gadget name':'اسم الجهاز','Description':'الوصف','What you want for it':'ماذا تريد مقابله','Meet in a busy public place':'قابل في مكان عام مزدحم','Tell a friend where you’re going':'أخبر صديقًا بمكانك','Test the device before swapping':'جرّب الجهاز قبل المبادلة','Check it isn’t locked to an account':'تأكد أنه غير مقفل بحساب','Back up and wipe your own device':'انسخ بياناتك وامسح جهازك'};
+document.querySelectorAll('option:not([value])').forEach(o=>o.value=o.textContent);
+let arabic=load('arabic',false);const orig=new WeakMap();
+const watch=new MutationObserver(()=>translate());
+function translate(){watch.disconnect();root.dir=arabic?'rtl':'ltr';$('lang').textContent=arabic?'English':'عربي';
+ const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode()){const o=orig.get(n),v=n.nodeValue,src=o&&v===ar[o]?o:v;if(ar[src]){orig.set(n,src);const t=arabic?ar[src]:src;if(v!==t)n.nodeValue=t}}
+ document.querySelectorAll('input[placeholder]').forEach(i=>{i.dataset.en=i.dataset.en||i.placeholder;i.placeholder=arabic&&ar[i.dataset.en]||i.dataset.en});
+ watch.observe(document.body,{childList:true,subtree:true,characterData:true})}
+$('lang').onclick=()=>{arabic=!arabic;save('arabic',arabic);translate()};
+draw();translate();
+</script></body></html>
